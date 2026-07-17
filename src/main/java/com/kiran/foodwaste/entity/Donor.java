@@ -6,6 +6,7 @@ import jakarta.validation.constraints.NotBlank;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 @Table(name = "donors")
@@ -37,6 +38,7 @@ public class Donor {
     private LocalDateTime createdAt;
 
     @OneToMany(mappedBy = "donor", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore   
     private List<FoodDonation> donations = new ArrayList<>();
 
     @PrePersist
