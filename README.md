@@ -1,5 +1,8 @@
 # Food Waste Distribution System
 
+**Live API:** https://foodwaste-distribution-system-production.up.railway.app | 
+**GitHub:** https://github.com/InukolluKiranKumar/foodwaste-distribution-system
+
 A REST API that connects food donors (restaurants, households, caterers, grocery stores) with NGOs/shelters
 to redistribute surplus food before it goes to waste. Built with Java, Spring Boot, Spring Data JPA, and MySQL.
 
