@@ -16,7 +16,7 @@ public class Distribution {
 
     // One donation is claimed at most once
     @OneToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "donation_id", nullable = false, unique = true)
+    @JoinColumn(name = "donation_id", nullable = false)
     private FoodDonation donation;
 
     @ManyToOne(fetch = FetchType.LAZY)
