@@ -1,10 +1,12 @@
 package com.kiran.foodwaste.service;
 
+import com.kiran.foodwaste.dto.LoginRequest;
 import com.kiran.foodwaste.dto.RecipientRequest;
 import com.kiran.foodwaste.entity.Recipient;
 import com.kiran.foodwaste.exception.InvalidOperationException;
 import com.kiran.foodwaste.exception.ResourceNotFoundException;
 import com.kiran.foodwaste.repository.RecipientRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +16,11 @@ import java.util.List;
 public class RecipientService {
 
     private final RecipientRepository recipientRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public RecipientService(RecipientRepository recipientRepository) {
+    public RecipientService(RecipientRepository recipientRepository, PasswordEncoder passwordEncoder) {
         this.recipientRepository = recipientRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -31,6 +35,9 @@ public class RecipientService {
                 request.getAddress(),
                 request.getDailyCapacity()
         );
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            recipient.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
         return recipientRepository.save(recipient);
     }
 
@@ -58,5 +65,25 @@ public class RecipientService {
     public void deleteRecipient(Long id) {
         Recipient recipient = getRecipientById(id);
         recipientRepository.delete(recipient);
+    }
+
+    public Recipient login(LoginRequest request) {
+        Recipient recipient = recipientRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new InvalidOperationException("No account found with that email"));
+        if (recipient.getPassword() == null) {
+            throw new InvalidOperationException(
+                    "This account doesn't have a password yet. Use 'Set a password' first.");
+        }
+        if (!passwordEncoder.matches(request.getPassword(), recipient.getPassword())) {
+            throw new InvalidOperationException("Incorrect password");
+        }
+        return recipient;
+    }
+
+    @Transactional
+    public Recipient setPassword(Long id, String rawPassword) {
+        Recipient recipient = getRecipientById(id);
+        recipient.setPassword(passwordEncoder.encode(rawPassword));
+        return recipientRepository.save(recipient);
     }
 }

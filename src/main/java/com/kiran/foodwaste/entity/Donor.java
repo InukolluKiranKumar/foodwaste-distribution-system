@@ -31,6 +31,11 @@ public class Donor {
     @Column(nullable = false)
     private String phone;
 
+    // Hashed password. Nullable so existing pre-auth accounts keep working
+    // until they set one via /api/donors/{id}/set-password.
+    @JsonIgnore
+    private String password;
+
     // e.g. "Restaurant", "Household", "Caterer", "Grocery Store"
     private String donorType;
 
@@ -89,6 +94,14 @@ public class Donor {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getDonorType() {

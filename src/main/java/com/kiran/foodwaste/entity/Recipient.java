@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.LocalDateTime;
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
@@ -28,6 +29,11 @@ public class Recipient {
     @NotBlank(message = "Phone number is required")
     @Column(nullable = false)
     private String phone;
+
+    // Hashed password. Nullable so existing pre-auth accounts keep working
+    // until they set one via /api/recipients/{id}/set-password.
+    @JsonIgnore
+    private String password;
 
     private String address;
 
@@ -84,6 +90,14 @@ public class Recipient {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getAddress() {

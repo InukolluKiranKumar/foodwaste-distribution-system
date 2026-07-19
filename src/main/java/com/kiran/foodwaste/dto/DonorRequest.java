@@ -17,6 +17,8 @@ public class DonorRequest {
     @Pattern(regexp = "^[6-9][0-9]{9}$", message = "Phone must be a valid 10-digit Indian mobile number")
     private String phone;
 
+    private String password;
+
     private String donorType;
 
     private String address;
@@ -43,6 +45,14 @@ public class DonorRequest {
 
     public void setPhone(String phone) {
         this.phone = phone;
+    }
+
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getDonorType() {

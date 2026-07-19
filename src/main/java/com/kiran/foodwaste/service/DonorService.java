@@ -1,10 +1,12 @@
 package com.kiran.foodwaste.service;
 
 import com.kiran.foodwaste.dto.DonorRequest;
+import com.kiran.foodwaste.dto.LoginRequest;
 import com.kiran.foodwaste.entity.Donor;
 import com.kiran.foodwaste.exception.InvalidOperationException;
 import com.kiran.foodwaste.exception.ResourceNotFoundException;
 import com.kiran.foodwaste.repository.DonorRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,9 +16,11 @@ import java.util.List;
 public class DonorService {
 
     private final DonorRepository donorRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public DonorService(DonorRepository donorRepository) {
+    public DonorService(DonorRepository donorRepository, PasswordEncoder passwordEncoder) {
         this.donorRepository = donorRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Transactional
@@ -31,6 +35,9 @@ public class DonorService {
                 request.getDonorType(),
                 request.getAddress()
         );
+        if (request.getPassword() != null && !request.getPassword().isBlank()) {
+            donor.setPassword(passwordEncoder.encode(request.getPassword()));
+        }
         return donorRepository.save(donor);
     }
 
@@ -58,5 +65,27 @@ public class DonorService {
     public void deleteDonor(Long id) {
         Donor donor = getDonorById(id);
         donorRepository.delete(donor);
+    }
+
+    // Checks email+password. Throws if no account, no password set yet, or wrong password.
+    public Donor login(LoginRequest request) {
+        Donor donor = donorRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new InvalidOperationException("No account found with that email"));
+        if (donor.getPassword() == null) {
+            throw new InvalidOperationException(
+                    "This account doesn't have a password yet. Use 'Set a password' first.");
+        }
+        if (!passwordEncoder.matches(request.getPassword(), donor.getPassword())) {
+            throw new InvalidOperationException("Incorrect password");
+        }
+        return donor;
+    }
+
+    // Lets pre-existing accounts (created before login existed) set a password for the first time.
+    @Transactional
+    public Donor setPassword(Long id, String rawPassword) {
+        Donor donor = getDonorById(id);
+        donor.setPassword(passwordEncoder.encode(rawPassword));
+        return donorRepository.save(donor);
     }
 }
