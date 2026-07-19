@@ -11,6 +11,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -26,7 +27,7 @@ public class FoodDonationService {
 
     @Transactional
     public FoodDonation createDonation(FoodDonationRequest request) {
-        if (request.getExpiryTime().isBefore(LocalDateTime.now())) {
+        if (request.getExpiryTime().isBefore(LocalDateTime.now(ZoneId.of("Asia/Kolkata")))) {
             throw new InvalidOperationException("Expiry time must be in the future");
         }
         Donor donor = donorService.getDonorById(request.getDonorId());
@@ -96,7 +97,7 @@ public class FoodDonationService {
     @Transactional
     public void expireOverdueDonations() {
         List<FoodDonation> overdue = donationRepository
-                .findByStatusAndExpiryTimeBefore(DonationStatus.AVAILABLE, LocalDateTime.now());
+                .findByStatusAndExpiryTimeBefore(DonationStatus.AVAILABLE, LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
         for (FoodDonation donation : overdue) {
             donation.setStatus(DonationStatus.EXPIRED);
         }

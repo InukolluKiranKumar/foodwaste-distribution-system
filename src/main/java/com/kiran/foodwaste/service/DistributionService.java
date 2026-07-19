@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -37,7 +38,7 @@ public class DistributionService {
         FoodDonation donation = donationService.getDonationById(donationId);
 
         if (donation.getStatus() == DonationStatus.EXPIRED
-                || donation.getExpiryTime().isBefore(LocalDateTime.now())) {
+                || donation.getExpiryTime().isBefore(LocalDateTime.now(ZoneId.of("Asia/Kolkata")))) {
             donation.setStatus(DonationStatus.EXPIRED);
             throw new InvalidOperationException("This donation has expired and can no longer be claimed");
         }
@@ -63,7 +64,7 @@ public class DistributionService {
                     "Only PENDING_PICKUP distributions can be completed. Current status: " + distribution.getStatus());
         }
         distribution.setStatus(DistributionStatus.COMPLETED);
-        distribution.setDistributedAt(LocalDateTime.now());
+        distribution.setDistributedAt(LocalDateTime.now(ZoneId.of("Asia/Kolkata")));
         distribution.getDonation().setStatus(DonationStatus.DISTRIBUTED);
         return distributionRepository.save(distribution);
     }
@@ -79,7 +80,7 @@ public class DistributionService {
         distribution.setStatus(DistributionStatus.CANCELLED);
 
         FoodDonation donation = distribution.getDonation();
-        if (donation.getExpiryTime().isAfter(LocalDateTime.now())) {
+        if (donation.getExpiryTime().isAfter(LocalDateTime.now(ZoneId.of("Asia/Kolkata")))) {
             donation.setStatus(DonationStatus.AVAILABLE);
         } else {
             donation.setStatus(DonationStatus.EXPIRED);
