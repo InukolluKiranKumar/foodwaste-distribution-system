@@ -3,7 +3,6 @@ package com.kiran.foodwaste.dto;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Pattern;
 
 public class DonorRequest {
 
