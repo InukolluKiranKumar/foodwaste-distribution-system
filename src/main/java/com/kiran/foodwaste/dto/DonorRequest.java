@@ -2,6 +2,8 @@ package com.kiran.foodwaste.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Pattern;
 
 public class DonorRequest {
 
@@ -13,6 +15,7 @@ public class DonorRequest {
     private String email;
 
     @NotBlank(message = "Phone number is required")
+    @Pattern(regexp = "^[6-9][0-9]{9}$", message = "Phone must be a valid 10-digit Indian mobile number")
     private String phone;
 
     private String donorType;
